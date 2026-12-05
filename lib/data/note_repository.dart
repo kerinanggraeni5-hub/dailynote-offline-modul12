@@ -1,4 +1,3 @@
-// lib/data/note_repository.dart
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,6 +35,11 @@ class NoteRepository {
   }
 
   Database get _database => _db!;
+
+  Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
 
   Future<List<NoteItem>> getLocalNotes(String userId) async {
     final rows = await _database.query(

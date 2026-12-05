@@ -38,6 +38,7 @@ class MenuPage extends StatelessWidget {
                 size: 16,
                 color: isOnline ? colors.primary : colors.error,
               ),
+              visualDensity: VisualDensity.compact,
               label: Text(
                 isSyncing
                     ? 'Menyinkronkan...'
@@ -125,7 +126,11 @@ class MenuPage extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: Text('${n.tanggal} • ${n.isi}', maxLines: 1),
+                  subtitle: Text(
+                    '${n.tanggal} • ${n.isi}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: Icon(
                     n.dirty ? Icons.schedule : Icons.check_circle,
                     color: n.dirty ? Colors.orange : colors.primary,

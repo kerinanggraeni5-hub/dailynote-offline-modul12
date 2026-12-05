@@ -62,11 +62,21 @@ class _DailyNoteAppState extends State<DailyNoteApp> {
     await Future<void>.delayed(const Duration(milliseconds: 900));
 
     _prefs = prefs;
+    _repo = repo;
     _isDark = isDark;
     return _AppBootstrap(prefs, repo, isDark);
   }
 
+  NoteRepository? _repo;
+
+  @override
+  void dispose() {
+    _repo?.close();
+    super.dispose();
+  }
+
   Future<void> _toggleTheme(bool darkValue) async {
+    if (!mounted) return;
     setState(() => _isDark = darkValue);
     await _prefs?.setString(themeKey, darkValue ? 'dark' : 'light');
   }

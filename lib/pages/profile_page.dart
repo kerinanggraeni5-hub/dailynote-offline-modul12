@@ -46,6 +46,9 @@ class ProfilePage extends StatelessWidget {
       ),
     );
     if (ok == true) {
+      // Bersihkan snackbar (mis. UNDO) agar callback-nya tidak berjalan
+      // setelah MainShell di-dispose.
+      if (context.mounted) ScaffoldMessenger.of(context).clearSnackBars();
       await Supabase.instance.client.auth.signOut();
     }
   }
@@ -76,7 +79,12 @@ class ProfilePage extends StatelessWidget {
                       .titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
-                Text(email, style: TextStyle(color: colors.onSurfaceVariant)),
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
               ],
             ),
           ),

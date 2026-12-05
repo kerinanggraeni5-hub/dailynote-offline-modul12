@@ -43,7 +43,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     _connSub = Connectivity().onConnectivityChanged.listen((results) {
       final online = !results.contains(ConnectivityResult.none);
       if (mounted) setState(() => _isOnline = online);
-      if (online) _syncNow(silent: true);
+      if (online && mounted) _syncNow(silent: true);
     });
   }
 
@@ -51,17 +51,19 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _connSub?.cancel();
+    _connSub = null;
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed && mounted) {
       _syncNow(silent: true);
     }
   }
 
   Future<void> _loadLocal() async {
+    if (!mounted) return;
     final notes = await widget.repo.getLocalNotes(widget.user.id);
     final pending = await widget.repo.countPending(widget.user.id);
     if (mounted) {
@@ -74,11 +76,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   Future<void> _loadLocalAndSync() async {
     await _loadLocal();
+    if (!mounted) return;
     await _syncNow(silent: true);
   }
 
   Future<void> _syncNow({bool silent = false}) async {
-    if (_isSyncing) return;
+    // Cegah setState setelah widget di-dispose (mis. sync dipicu
+    // listener koneksi / lifecycle / UNDO setelah pengguna logout).
+    if (_isSyncing || !mounted) return;
     setState(() => _isSyncing = true);
     try {
       await widget.repo.sync(widget.user.id);
